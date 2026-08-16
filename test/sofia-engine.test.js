@@ -117,3 +117,30 @@ test('deduplica reintentos del mismo mensaje de Whapi', async () => {
   assert.equal(duplicate.duplicate, true)
   assert.equal(calls, 1)
 })
+
+test('emergencia de gas se detecta en fallback aunque Gemini no esté disponible', async () => {
+  const store = createMemoryStore()
+  const outageError = Object.assign(new Error('Gemini unavailable'), { code: 'GEMINI_REQUEST_FAILED' })
+  const engine = createSofiaEngine({
+    gemini: { async analyze() { throw outageError } },
+    store,
+    clock: () => new Date('2026-08-15T20:00:00.000Z')
+  })
+
+  const result = await engine.processMessage({
+    chatId: '5214@s.whatsapp.net',
+    number: '5214',
+    message: 'Hay olor fuerte a gas dentro del departamento y todavía hay huéspedes adentro.',
+    messageId: 'msg-emergency-1'
+  })
+
+  assert.equal(result.mode, 'fallback')
+  assert.equal(result.requiresHuman, true)
+  assert.equal(result.state.stage, 'ready_for_handoff')
+  assert.ok(result.state.score >= 70)
+  assert.match(result.reply, /911/)
+  assert.doesNotMatch(result.reply, /Busca una renta|resolver un mantenimiento|automatizar su negocio/i)
+  assert.match(result.alertSummary, /DORADO/)
+  assert.equal(store.followUps.length, 1)
+  assert.equal(store.errors[0].code, 'GEMINI_REQUEST_FAILED')
+})

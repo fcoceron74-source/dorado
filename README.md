@@ -45,11 +45,11 @@ npm test
 node index.js
 ```
 
-Copy the variable names in `dorado.env.additions.example` into a local `.env`; never commit real values. Google Sheets is optional in local development but required for the XPRIZE production demonstration.
+Copy `.env.example` to `.env` and provide local values; never commit `.env`. The currently verified demo run uses memory-only persistence — Google Sheets integration exists in code but is not configured in the verified local run.
 
 ## Judge access
 
-The submission provides a Cloud Run URL, protected demo key, request example, and expected result through Devpost testing instructions. No payment or account is required for testing.
+A protected Cloud Run demonstration URL, demo key, request example, and expected result will be published through Devpost testing instructions once the deployment is independently verified. Until then, the system can be verified locally with the steps above; the automated test suite (`npm test`) and the resilience behavior described here are already verified. No payment or account is required for testing.
 
 ## Prior-work disclosure
 
