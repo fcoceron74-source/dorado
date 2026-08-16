@@ -1,0 +1,11 @@
+.env
+.git
+.gitignore
+node_modules
+npm-debug.log*
+logs
+test
+docs
+*.zip
+google-credentials*.json
+*service-account*.json

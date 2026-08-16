@@ -1,172 +1,60 @@
-# Dorado Platform
+# Dorado
 
-**AI-Powered Property Management for Mazatlán, México**
-*XPRIZE Google AI Submission — 2026*
+**Bilingual AI operations for cross-border small service businesses.**
 
----
+Dorado is a new AI-operated service business created during the Build with Gemini XPRIZE submission period. Its operating agent, Sofia, turns Spanish, U.S. English, or Spanglish customer conversations into structured opportunities, next-best questions, CRM records, and human handoffs.
 
-## ¿Qué es esto?
+## Small Business Services
 
-Dorado es un sistema de gestión inmobiliaria impulsado por **Gemini AI** que opera a través de WhatsApp. Permite a propietarios y gestores de propiedades en México automatizar: respuesta a clientes, cotizaciones de mantenimiento, calificación de leads y reportes mensuales.
+Dorado first serves property, hospitality, and local service businesses in Mazatlán, Mexico. It supports local customers as well as international travelers, snowbirds, investors, and remote owners who need bilingual communication and reliable local coordination.
 
-**Stack:** Python 3.11 + Node.js + Gemini 1.5 Flash + WhatsApp + Google Sheets + Cloud Run
+Supported routes:
 
----
+- maintenance;
+- rental and guest requests;
+- owner/property administration;
+- buying and selling;
+- marketing and lead automation;
+- referrals and partnerships.
 
-## Estructura del proyecto
+## AI-native operations
 
-```
-airbnb-agent/
-├── index.js              ← Servidor Express (entry point)
-├── start_all.sh          ← Levanta todos los servicios
-├── .env.example          ← Plantilla de variables de entorno
-├── .gitignore
-├── package.json
-└── dorado_platform/
-    ├── bot/
-    │   └── bot_flow.py           ← Sofia: lógica de conversación WhatsApp
-    ├── gemini/
-    │   ├── gemini_module.py      ← 5 funciones de Gemini API (requisito XPRIZE)
-    │   └── logs/
-    │       └── gemini_calls.log  ← Evidencia de uso de API
-    ├── reports/
-    │   └── generar_reporte.py    ← Generador de reportes Excel
-    ├── outreach/
-    │   └── outreach.js           ← Templates de mensajes WhatsApp
-    ├── sheets_setup/
-    │   └── setup_sheets.js       ← Conexión con Google Sheets CRM
-    ├── baileys/
-    │   └── baileys_monitor.js    ← Monitor de grupos WhatsApp
-    ├── knowledge/                ← Base de conocimiento del bot
-    └── integration/
-        └── test_completo.py      ← Tests de integración
-```
+Gemini performs semantic classification, multi-opportunity detection, confirmed-fact extraction, urgency analysis, bilingual response generation, and next-question selection. Deterministic Node.js rules validate the structured output, calculate lead priority, persist state, deduplicate webhook retries, and trigger human escalation.
 
----
+Humans approve safety-sensitive, financial, contractual, availability, pricing, and negotiation decisions. Dorado does not invent property, price, legal, tax, availability, or return information.
 
-## Setup en 5 pasos
+## Stack
 
-### 1. Clonar el repo
+- Gemini API structured output;
+- Node.js and Express;
+- Google Cloud Run;
+- Google Sheets API and Application Default Credentials;
+- Google Cloud Logging;
+- Whapi as the third-party WhatsApp transport.
+
+## Resilience
+
+When Gemini returns a quota error, timeout, network failure, or invalid response, Sofia sends a safe language-matched fallback, preserves the lead, records the failure, and creates a recovery task. A model failure should not become a silent customer failure.
+
+## Local setup
+
 ```bash
-git clone https://github.com/[tu-usuario]/dorado-platform.git
-cd dorado-platform
-```
-
-### 2. Instalar dependencias
-```bash
-# Node.js
-npm install
-
-# Python
-pip install -r dorado_platform/requirements.txt --break-system-packages
-```
-
-### 3. Configurar variables de entorno
-```bash
-cp .env.example .env
-# Editar .env y llenar los valores:
-# - GEMINI_API_KEY (gratis en aistudio.google.com)
-# - ANTHROPIC_API_KEY (console.anthropic.com)
-# - SPREADSHEET_ID (ID de tu Google Sheet)
-# - GOOGLE_CREDENTIALS_PATH (credenciales de Google Cloud)
-```
-
-### 4. Verificar Gemini
-```bash
-python3 dorado_platform/gemini/gemini_module.py
-# Debe clasificar mensajes y generar cotizaciones.
-# Log guardado en: dorado_platform/gemini/logs/gemini_calls.log
-```
-
-### 5. Iniciar el servidor
-```bash
-# Opción A: Un solo comando
-bash start_all.sh
-
-# Opción B: Solo el servidor
+npm ci
+npm run check
+npm test
 node index.js
-# → http://localhost:3000/api/status
 ```
 
----
+Copy the variable names in `dorado.env.additions.example` into a local `.env`; never commit real values. Google Sheets is optional in local development but required for the XPRIZE production demonstration.
 
-## Funciones de Gemini API
+## Judge access
 
-| Función | Descripción | Output |
-|---|---|---|
-| `clasificar_mensaje()` | Clasifica mensajes WhatsApp entrantes | tipo, urgencia, idioma, es_lead_real |
-| `generar_cotizacion()` | Estima costo de mantenimiento | precio_min, precio_max, tiempo, mensaje_cliente |
-| `calificar_lead()` | Score 1-10 de intención de compra/renta | score, razón, siguiente_acción |
-| `generar_resumen_reporte()` | Narrativa mensual para propietarios | mensaje de WhatsApp personalizado |
-| `generar_descripcion_propiedad()` | Copy para portales y redes | título, descripción ES/EN, hashtags |
+The submission provides a Cloud Run URL, protected demo key, request example, and expected result through Devpost testing instructions. No payment or account is required for testing.
 
-Cada llamada queda logueada en `gemini_calls.log` con timestamp y resultado.
+## Prior-work disclosure
 
----
+The team brought pre-existing operational experience and generic software boilerplate. The Dorado business, Sofia operating workflow, Gemini structured decision layer, bilingual qualification logic, resilience behavior, CRM structure, tests, and deployment were developed during the official submission period. See the Devpost narrative and evidence index for dated details.
 
-## Endpoints
+## Third-party integrations
 
-| Endpoint | Método | Descripción |
-|---|---|---|
-| `/` | GET | Health check + estado de variables |
-| `/api/status` | GET | Estado de todos los componentes |
-| `/api/propiedades` | GET | Lista de propiedades (requiere Google Sheets) |
-| `/webhook` | POST | Recibe mensajes de WhatsApp |
-
----
-
-## Variables de entorno requeridas
-
-Ver `.env.example` para la lista completa. Las críticas:
-
-| Variable | Dónde obtenerla | Requerida para |
-|---|---|---|
-| `GEMINI_API_KEY` | aistudio.google.com | Gemini / XPRIZE |
-| `ANTHROPIC_API_KEY` | console.anthropic.com | WhatsApp AgentKit |
-| `SPREADSHEET_ID` | URL de tu Google Sheet | CRM / Reportes |
-| `GOOGLE_CREDENTIALS_PATH` | Google Cloud Console | Google Sheets API |
-
----
-
-## Deploy en Cloud Run
-
-```bash
-# Requiere gcloud CLI instalado y proyecto en Google Cloud
-gcloud run deploy dorado-platform \
-  --source . \
-  --region us-central1 \
-  --allow-unauthenticated \
-  --set-env-vars GEMINI_API_KEY=$GEMINI_API_KEY
-```
-
-El servidor escucha automáticamente en `PORT=8080` cuando está en Cloud Run.
-
----
-
-## Tests
-
-```bash
-python3 dorado_platform/integration/test_completo.py
-```
-
-Prueba: bot_flow, reporte Excel, Gemini API, Google Sheets (si está configurado).
-
----
-
-## XPRIZE — Evidencia
-
-- **Logs de Gemini API:** `dorado_platform/gemini/logs/gemini_calls.log`
-- **Reporte real:** `reporte_Cristal_Bay_1301_mayo_2026.xlsx`
-- **Narrativa Devpost:** `XPRIZE_DEVPOST_DRAFT.md`
-
----
-
-## Equipo
-
-- **Paco C.** — Fundador, estrategia, negocio
-- **Jacke** — Desarrollo, deployment
-- **Omar / Luis** — Operaciones de campo
-
----
-
-*Mazatlán, Sinaloa, México | 2026*
+Whapi is used under its applicable terms as a WhatsApp transport. Google and open-source dependencies retain their respective trademarks and licenses. No credentials, customer PII, payment evidence, or private production records belong in the public repository.

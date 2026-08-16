@@ -63,3 +63,7 @@ temp/
 # ─── Excel con datos privados ────────────────────────
 reporte_*.xlsx
 DORADO_MAESTRO.xlsx
+.dorado-backups/
+google-credentials*.json
+*service-account*.json
+*.zip

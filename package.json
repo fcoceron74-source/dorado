@@ -1,17 +1,24 @@
 {
   "name": "airbnb-agent",
-  "version": "1.0.0",
-  "description": "",
+  "version": "2.1.0",
+  "description": "Sofia, motor de calificación y seguimiento de prospectos de Dorado Platform",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node index.js",
+    "check": "node --check index.js && node --check src/gemini-client.js && node --check src/lead-config.js && node --check src/lead-logic.js && node --check src/sofia-engine.js && node --check src/store.js",
+    "test": "node --test"
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "type": "commonjs",
+  "overrides": {
+    "body-parser": "^2.3.0",
+    "qs": "^6.15.3"
+  },
   "dependencies": {
     "dotenv": "^17.4.1",
-    "express": "^5.2.1"
+    "express": "^5.2.1",
+    "google-auth-library": "^11.0.0"
   }
 }
