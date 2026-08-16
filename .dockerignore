@@ -9,3 +9,16 @@ docs
 *.zip
 google-credentials*.json
 *service-account*.json
+PACO_OS_LOCAL/
+DORADO_XPRIZE_SUBMISSION_RUNBOOK.md
+EVIDENCE_INDEX_TEMPLATE.md
+TESTING_INSTRUCTIONS_TEMPLATE.md
+README_UPGRADE.md
+README_XPRIZE.md
+CHANGELOG_DORADO_LEAD_ENGINE.md
+dorado.env.additions.example
+dorado_platform/baileys/
+database/*.xlsx
+reports/*.xlsx
+backups/
+*.xlsx

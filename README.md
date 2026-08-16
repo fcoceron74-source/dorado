@@ -27,10 +27,10 @@ Humans approve safety-sensitive, financial, contractual, availability, pricing, 
 
 - Gemini API structured output;
 - Node.js and Express;
-- Google Cloud Run;
-- Google Sheets API and Application Default Credentials;
-- Google Cloud Logging;
-- Whapi as the third-party WhatsApp transport.
+- Google Cloud Run-ready container and deployment target (public URL pending independent verification);
+- Google Sheets API path and Application Default Credentials support (implemented, but not configured in the verified local run);
+- Google Cloud Logging for deployed runtime observability;
+- Whapi integration as the third-party WhatsApp transport (included, but judge end-to-end transport is not yet independently verified).
 
 ## Resilience
 
@@ -53,7 +53,7 @@ A protected Cloud Run demonstration URL, demo key, request example, and expected
 
 ## Prior-work disclosure
 
-The team brought pre-existing operational experience and generic software boilerplate. The Dorado business, Sofia operating workflow, Gemini structured decision layer, bilingual qualification logic, resilience behavior, CRM structure, tests, and deployment were developed during the official submission period. See the Devpost narrative and evidence index for dated details.
+The team brought pre-existing operational experience and generic software boilerplate. The Dorado business, Sofia operating workflow, Gemini structured decision layer, bilingual qualification logic, resilience behavior, CRM structure, tests, and deployment preparation were developed during the official submission period. See the Devpost narrative and evidence index for dated details.
 
 ## Third-party integrations
 

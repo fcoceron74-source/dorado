@@ -67,3 +67,23 @@ DORADO_MAESTRO.xlsx
 google-credentials*.json
 *service-account*.json
 *.zip
+
+# XPRIZE internal planning / private evidence
+PACO_OS_LOCAL/
+DORADO_XPRIZE_SUBMISSION_RUNBOOK.md
+EVIDENCE_INDEX_TEMPLATE.md
+TESTING_INSTRUCTIONS_TEMPLATE.md
+docs/XPRIZE_CONTROL.md
+docs/SPRINT_XPRIZE.md
+docs/TECHNICAL_SETUP_PLAN.md
+dorado_platform/baileys/
+README_UPGRADE.md
+README_XPRIZE.md
+CHANGELOG_DORADO_LEAD_ENGINE.md
+dorado.env.additions.example
+
+# Private spreadsheets and backups
+*.xlsx
+database/*.xlsx
+reports/*.xlsx
+backups/
