@@ -12,6 +12,9 @@
   "author": "",
   "license": "MIT",
   "type": "commonjs",
+  "engines": {
+    "node": "24.x"
+  },
   "overrides": {
     "body-parser": "^2.3.0",
     "qs": "^6.15.3"
