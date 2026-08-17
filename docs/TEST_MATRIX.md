@@ -30,7 +30,7 @@ Captura como mínimo:
 
 1. mensaje entrante real en WhatsApp;
 2. respuesta de Sofia;
-3. fila correspondiente en `INTERACCIONES` y `LEADS`;
+3. fila correspondiente en `INTERACCIONES` y `LEADS` solo si Google Sheets ya esta configurado y verificado; si no, usar evidencia de `memory_only` y no reclamar CRM persistente;
 4. alerta humana en un caso calificado;
 5. `/api/status` desde Cloud Run;
 6. commit de GitHub que corresponda a la prueba.

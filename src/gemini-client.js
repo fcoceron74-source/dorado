@@ -109,7 +109,8 @@ function createGeminiClient({ apiKey, model = 'gemini-flash-latest', knowledge =
           temperature: 0.2,
           maxOutputTokens: 1400,
           responseMimeType: 'application/json',
-          responseJsonSchema: LEAD_ANALYSIS_SCHEMA
+          responseJsonSchema: LEAD_ANALYSIS_SCHEMA,
+          thinkingConfig: { thinkingBudget: 0 }
         }
       }
 
