@@ -31,19 +31,29 @@ function normalizeDestination(value) {
 }
 
 function validateWebhookSecret(req, expectedSecret) {
-  if (!expectedSecret) return true
+  const expected = String(expectedSecret || '').trim()
+  if (!expected) return false
   const received = String(req.query?.secret || req.get('x-dorado-webhook-secret') || '')
-  const expected = String(expectedSecret)
-  if (!received || received.length !== expected.length) return false
-  return crypto.timingSafeEqual(Buffer.from(received), Buffer.from(expected))
+  if (!received) return false
+  const expectedBuffer = Buffer.from(expected, 'utf8')
+  const receivedBuffer = Buffer.from(received, 'utf8')
+  if (receivedBuffer.length !== expectedBuffer.length) return false
+  return crypto.timingSafeEqual(receivedBuffer, expectedBuffer)
 }
 
 function validateDemoKey(req, expectedKey) {
-  if (!expectedKey) return true
+  const expected = String(expectedKey || '').trim()
+  if (!expected) return false
   const received = String(req.query?.demo_key || req.get('x-demo-key') || '')
-  const expected = String(expectedKey)
-  if (!received || received.length !== expected.length) return false
-  return crypto.timingSafeEqual(Buffer.from(received), Buffer.from(expected))
+  if (!received) return false
+  const expectedBuffer = Buffer.from(expected, 'utf8')
+  const receivedBuffer = Buffer.from(received, 'utf8')
+  if (receivedBuffer.length !== expectedBuffer.length) return false
+  return crypto.timingSafeEqual(receivedBuffer, expectedBuffer)
+}
+
+function isConfiguredSecret(value) {
+  return Boolean(String(value || '').trim())
 }
 
 function normalizeWhapiPayload(body) {
@@ -132,20 +142,34 @@ function createApplication({ env = process.env, fetchImpl = global.fetch, logger
 
   app.get('/api/status', (req, res) => {
     const storage = store.status()
+    const geminiConfigured = isConfiguredSecret(env.GEMINI_API_KEY)
+    const manualDemoConfigured = Boolean(geminiConfigured && isConfiguredSecret(env.DEMO_API_KEY))
+    const webhookProtectionConfigured = isConfiguredSecret(env.WHAPI_WEBHOOK_SECRET)
+    const whapiTransportConfigured = Boolean(geminiConfigured && isConfiguredSecret(env.WHAPI_TOKEN) && webhookProtectionConfigured)
+    const humanAlertConfigured = Boolean(whapiTransportConfigured && isConfiguredSecret(env.ALERT_CHAT_ID))
+    const deploymentHardened = Boolean(geminiConfigured && isConfiguredSecret(env.DEMO_API_KEY) && webhookProtectionConfigured)
     res.json({
       timestamp: new Date().toISOString(),
       components: {
         server: 'OK',
-        whatsapp: env.WHAPI_TOKEN ? 'TOKEN_PRESENT' : 'NOT_CONFIGURED',
-        webhookSecret: env.WHAPI_WEBHOOK_SECRET ? 'CONFIGURED' : 'NOT_CONFIGURED',
-        demoAccess: env.DEMO_API_KEY ? 'PROTECTED' : 'UNPROTECTED',
-        gemini: env.GEMINI_API_KEY ? 'KEY_PRESENT' : 'FALLBACK_ONLY',
+        whatsapp: isConfiguredSecret(env.WHAPI_TOKEN) ? 'TOKEN_PRESENT' : 'NOT_CONFIGURED',
+        webhookSecret: isConfiguredSecret(env.WHAPI_WEBHOOK_SECRET) ? 'CONFIGURED' : 'NOT_CONFIGURED',
+        demoAccess: isConfiguredSecret(env.DEMO_API_KEY) ? 'PROTECTED' : 'NOT_CONFIGURED',
+        gemini: isConfiguredSecret(env.GEMINI_API_KEY) ? 'KEY_PRESENT' : 'FALLBACK_ONLY',
         geminiModel: env.GEMINI_MODEL || 'gemini-flash-latest',
         persistence: storage,
         runtime: env.K_SERVICE ? 'CLOUD_RUN' : 'LOCAL'
       },
+      configuration: {
+        geminiConfigured,
+        manualDemoConfigured,
+        webhookProtectionConfigured,
+        whapiTransportConfigured,
+        humanAlertConfigured,
+        deploymentHardened
+      },
       webhookPath: '/webhook/whapi (POST)',
-      operational: Boolean(env.GEMINI_API_KEY && (env.WHAPI_TOKEN || env.DEMO_API_KEY))
+      operational: manualDemoConfigured || whapiTransportConfigured
     })
   })
 
@@ -161,6 +185,9 @@ function createApplication({ env = process.env, fetchImpl = global.fetch, logger
   // Prueba del motor sin enviar WhatsApp. También entrega fallback HTTP 200
   // si Gemini falla, para que sea fácil validar resiliencia desde PowerShell.
   app.post('/webhook', async (req, res) => {
+    if (!isConfiguredSecret(env.DEMO_API_KEY)) {
+      return res.status(503).json({ received: false, error: 'demo_not_configured' })
+    }
     if (!validateDemoKey(req, env.DEMO_API_KEY)) {
       return res.status(401).json({ received: false, error: 'unauthorized_demo' })
     }
@@ -190,6 +217,9 @@ function createApplication({ env = process.env, fetchImpl = global.fetch, logger
   })
 
   app.post('/webhook/whapi', async (req, res) => {
+    if (!isConfiguredSecret(env.WHAPI_WEBHOOK_SECRET)) {
+      return res.status(503).json({ received: false, error: 'webhook_not_configured' })
+    }
     if (!validateWebhookSecret(req, env.WHAPI_WEBHOOK_SECRET)) {
       return res.status(401).json({ received: false, error: 'unauthorized_webhook' })
     }
@@ -296,6 +326,7 @@ if (require.main === module) {
 
 module.exports = {
   createApplication,
+  isConfiguredSecret,
   normalizeWhapiPayload,
   sendWhapiMessage,
   validateDemoKey,
