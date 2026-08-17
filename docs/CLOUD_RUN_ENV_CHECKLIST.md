@@ -2,7 +2,7 @@
 
 Generated: 2026-08-16 22:58 America/Tijuana
 Base commit audited: 72ac3240b634ef222cb224a6365a354ebd35dfc4
-Candidate worktree: uncommitted pre-commit gate changes on top of base commit.
+Candidate branch: xprize-cloud-run-hardening-20260816 on top of base commit.
 
 Do not copy secret values into this document. Report only PRESENT, MISSING, PENDING_PACO_SECRET, OPTIONAL, or NOT_CONFIGURED.
 
@@ -38,8 +38,8 @@ Do not copy secret values into this document. Report only PRESENT, MISSING, PEND
 
 ## Prepared Local Checks
 
-- CI draft: `.github/workflows/ci.yml` is prepared to run `npm ci`, `npm run check`, `npm test`, `npm audit --omit=dev --audit-level=high`, `bash -n scripts/cloud-run-smoke-test.sh`, and `docker build -t dorado-ci .`; do not call CI or Docker verified until GitHub Actions passes on the pushed candidate SHA.
-- Cloud Run smoke draft: `scripts/cloud-run-smoke-test.sh <SERVICE_URL>` verifies `/api/status`, unauthenticated `401` behavior, protected `/webhook`, duplicate detection, and emergency escalation without echoing the demo key.
+- CI workflow: `.github/workflows/ci.yml` runs `npm ci`, `npm run check`, `npm test`, `npm audit --omit=dev --audit-level=high`, `test -x scripts/cloud-run-smoke-test.sh`, `bash -n scripts/cloud-run-smoke-test.sh`, and `docker build -t dorado-ci .`; call CI or Docker verified only for a GitHub Actions run that passes on the pushed candidate SHA.
+- Cloud Run smoke script: `scripts/cloud-run-smoke-test.sh <SERVICE_URL>` verifies `/api/status`, unauthenticated `401` behavior, protected `/webhook`, duplicate detection, and emergency escalation without echoing the demo key.
 
 ## Outdated Or Removed From `.env.example`
 

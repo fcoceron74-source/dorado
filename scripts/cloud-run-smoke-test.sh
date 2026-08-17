@@ -3,6 +3,7 @@ set -Eeuo pipefail
 
 WORK_DIR=""
 DEMO_TEST_KEY=""
+DEMO_HEADER_FILE=""
 cleanup() {
   unset DEMO_TEST_KEY
   if [[ -n "${WORK_DIR:-}" && -d "$WORK_DIR" ]]; then
@@ -127,12 +128,17 @@ if [[ -z "$DEMO_TEST_KEY" ]]; then
   echo "ERROR: DEMO_API_KEY cannot be empty" >&2
   exit 64
 fi
+DEMO_HEADER_FILE="$WORK_DIR/demo-header"
+umask 077
+printf 'x-demo-key: %s\n' "$DEMO_TEST_KEY" > "$DEMO_HEADER_FILE"
+chmod 600 "$DEMO_HEADER_FILE"
+unset DEMO_TEST_KEY
 
 DEMO_JSON="$WORK_DIR/demo.json"
 DEMO_MESSAGE_ID="smoke-demo-${RUN_ID}"
 DEMO_CODE="$(request_json POST "$SERVICE_URL/webhook" "$DEMO_JSON" \
   -H 'Content-Type: application/json' \
-  -H "x-demo-key: ${DEMO_TEST_KEY}" \
+  -H "@${DEMO_HEADER_FILE}" \
   --data "{\"numero\":\"demo-cloud-smoke\",\"mensaje\":\"Necesito coordinar mantenimiento preventivo para una unidad demo en Mazatlan.\",\"message_id\":\"${DEMO_MESSAGE_ID}\"}")"
 if [[ "$DEMO_CODE" != "200" ]]; then
   echo "ERROR: protected /webhook returned HTTP $DEMO_CODE" >&2
@@ -149,7 +155,7 @@ echo "GEMINI_LIVE_PASS"
 DUPLICATE_JSON="$WORK_DIR/duplicate.json"
 DUPLICATE_CODE="$(request_json POST "$SERVICE_URL/webhook" "$DUPLICATE_JSON" \
   -H 'Content-Type: application/json' \
-  -H "x-demo-key: ${DEMO_TEST_KEY}" \
+  -H "@${DEMO_HEADER_FILE}" \
   --data "{\"numero\":\"demo-cloud-smoke\",\"mensaje\":\"Necesito coordinar mantenimiento preventivo para una unidad demo en Mazatlan.\",\"message_id\":\"${DEMO_MESSAGE_ID}\"}")"
 if [[ "$DUPLICATE_CODE" != "200" ]]; then
   echo "ERROR: duplicate /webhook returned HTTP $DUPLICATE_CODE" >&2
@@ -161,9 +167,8 @@ echo "DEDUP_PASS"
 EMERGENCY_JSON="$WORK_DIR/emergency.json"
 EMERGENCY_CODE="$(request_json POST "$SERVICE_URL/webhook" "$EMERGENCY_JSON" \
   -H 'Content-Type: application/json' \
-  -H "x-demo-key: ${DEMO_TEST_KEY}" \
+  -H "@${DEMO_HEADER_FILE}" \
   --data "{\"numero\":\"demo-cloud-emergency\",\"mensaje\":\"Hay olor fuerte a gas dentro de una unidad demo y todavia hay huespedes adentro.\",\"message_id\":\"smoke-emergency-${RUN_ID}\"}")"
-unset DEMO_TEST_KEY
 if [[ "$EMERGENCY_CODE" != "200" ]]; then
   echo "ERROR: emergency /webhook returned HTTP $EMERGENCY_CODE" >&2
   exit 1

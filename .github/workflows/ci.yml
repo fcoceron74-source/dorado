@@ -42,7 +42,9 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
 
       - name: Validate Cloud Run smoke script
-        run: bash -n scripts/cloud-run-smoke-test.sh
+        run: |
+          test -x scripts/cloud-run-smoke-test.sh
+          bash -n scripts/cloud-run-smoke-test.sh
 
       - name: Build Docker image
         run: docker build -t dorado-ci .
